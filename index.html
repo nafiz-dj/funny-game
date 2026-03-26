@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Game Loading...</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: monospace;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Loading screen */
+#loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+#bar {
+    width: 300px;
+    height: 20px;
+    border: 2px solid #00ffcc;
+    margin-top: 20px;
+}
+
+#progress {
+    width: 0%;
+    height: 100%;
+    background: #00ffcc;
+}
+
+/* Jumpscare */
+#jumpscare {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: black;
+}
+
+#jumpscare img {
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    animation: zoom 0.15s forwards, shake 0.05s infinite;
+    filter: contrast(200%) saturate(150%) brightness(120%);
+}
+
+/* Flash */
+#flash {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    z-index: 10;
+}
+
+/* Blackout between scares */
+#blackout {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: none;
+}
+
+/* Animations */
+@keyframes shake {
+    0% { transform: translate(15px, 15px); }
+    25% { transform: translate(-15px, 15px); }
+    50% { transform: translate(15px, -15px); }
+    75% { transform: translate(-15px, -15px); }
+    100% { transform: translate(15px, 15px); }
+}
+
+@keyframes zoom {
+    from { transform: scale(0.1); }
+    to { transform: scale(1.2); }
+}
+</style>
+</head>
+
+<body onclick="startGame()">
+
+<div id="loading">
+    <h1>Launching Horror Game...</h1>
+    <div id="bar"><div id="progress"></div></div>
+    <p id="status">Loading assets...</p>
+    <p>(Click anywhere to start)</p>
+</div>
+
+<div id="flash"></div>
+<div id="blackout"></div>
+
+<div id="jumpscare">
+    <img src="scary.jpg">
+    <audio id="sound1" src="https://www.myinstants.com/media/sounds/loud-scream.mp3"></audio>
+    <audio id="sound2" src="https://www.myinstants.com/media/sounds/scream-evil.mp3"></audio>
+</div>
+
+<script>
+let started = false;
+let progress = 0;
+
+function startGame() {
+    if (started) return;
+    started = true;
+
+    fakeLoading();
+}
+
+function fakeLoading() {
+    let bar = document.getElementById("progress");
+    let status = document.getElementById("status");
+
+    let interval = setInterval(() => {
+        progress += Math.random() * 12;
+        bar.style.width = progress + "%";
+
+        if (progress > 60) status.innerText = "Almost done...";
+        if (progress > 85) status.innerText = "Initializing...";
+
+        if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(firstScare, 800);
+        }
+    }, 200);
+}
+
+function flash() {
+    let f = document.getElementById("flash");
+    f.style.opacity = 1;
+    setTimeout(() => f.style.opacity = 0, 120);
+}
+
+function firstScare() {
+    document.getElementById("loading").style.display = "none";
+
+    flash();
+
+    let scare = document.getElementById("jumpscare");
+    scare.style.display = "flex";
+
+    let audio = document.getElementById("sound1");
+    audio.volume = 1.0;
+    audio.play();
+
+    setTimeout(fakeEnd, 1500);
+}
+
+function fakeEnd() {
+    document.getElementById("jumpscare").style.display = "none";
+    document.getElementById("blackout").style.display = "block";
+
+    // DELAY = makes second scare stronger
+    setTimeout(secondScare, 4000);
+}
+
+function secondScare() {
+    flash();
+
+    let scare = document.getElementById("jumpscare");
+    scare.style.display = "flex";
+
+    let audio = document.getElementById("sound2");
+    audio.volume = 1.0;
+    audio.play();
+}
+</script>
+
+</body>
+</html>
